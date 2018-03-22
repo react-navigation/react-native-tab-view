@@ -8,6 +8,7 @@ import {
   StyleSheet,
   View,
   Platform,
+  I18nManager,
 } from 'react-native';
 import { PagerRendererPropType } from './TabViewPropTypes';
 import type {
@@ -228,11 +229,15 @@ export default class TabViewPagerPan<T: *> extends React.Component<Props<T>> {
     const { width } = layout;
     const { routes } = navigationState;
     const maxTranslate = width * (routes.length - 1);
-    const translateX = Animated.add(panX, offsetX).interpolate({
+    let translateX = Animated.add(panX, offsetX).interpolate({
       inputRange: [-maxTranslate, 0],
       outputRange: [-maxTranslate, 0],
       extrapolate: 'clamp',
     });
+
+    if (I18nManager.isRTL) {
+      translateX = Animated.multiply(-1, translateX)
+    }
 
     return (
       <Animated.View
